@@ -24,11 +24,22 @@ import { UpdateContactDto } from './dto/update-contact.dto';
 import { imageValidationPipe } from '../common/utilities/file-validation-pipes';
 import { RequestErrorFileDelete } from '../common/filters/request-error-file-delete.filter';
 
-const storage = diskStorage({
+/*const storage = diskStorage({
   destination: (req, file, cb) => cb(null, process.env.UPLOAD_DIR || 'uploads'),
   filename: (req, file, cb) => {
     const ext = path.extname(file.originalname);
     cb(null, `${Date.now()}-${Math.round(Math.random() * 1e9)}${ext}`);
+  },
+});*/
+
+const storage = diskStorage({
+  destination: (req, file, cb) => {
+    const myCb = cb(null, path.join(process.cwd(), process.env.UPLOAD_DIR || 'uploads'))
+    return myCb
+  },
+  filename: (req, file, cb) => {
+    const ext = path.extname(file.originalname);
+    const upload = cb(null, `${Date.now()}-${Math.round(Math.random() * 1e9)}${ext}`);
   },
 });
 

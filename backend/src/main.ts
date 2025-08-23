@@ -19,12 +19,14 @@ async function bootstrap() {
   app.useGlobalInterceptors(new ClassSerializerInterceptor(app.get(Reflector)));
   
   // Upload directory
-  const uploadDir = path.join(process.cwd(), process.env.UPLOAD_DIR || 'uploads');
+  const UPLOAD_DIR = process.env.UPLOAD_DIR || 'uploads'
+  const uploadDir = path.join(process.cwd(), UPLOAD_DIR);
   if (!existsSync(uploadDir)) { 
     mkdirSync(uploadDir);
   }
+  
   // Serve uploaded files
-  app.use(`/${process.env.UPLOAD_DIR || 'uploads'}`, express.static(uploadDir));
+  app.use(`/${UPLOAD_DIR}`, express.static(uploadDir));
   app.enableCors({ origin: process.env.FRONTEND_URL || 'http://localhost:5173', credentials: true });
 
   // Swagger Documentation

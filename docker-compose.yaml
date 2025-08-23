@@ -3,10 +3,6 @@ services:
   db:
     image: postgres:16
     env_file: .env
-    environment:
-      POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: postgres
-      POSTGRES_DB: contacts_db
     ports:
       - "5432:5432"
     volumes:
@@ -19,16 +15,7 @@ services:
 
   backend:
     build: ./backend
-    environment:
-      DB_HOST: db
-      DB_PORT: 5432
-      DB_USERNAME: postgres
-      DB_PASSWORD: postgres
-      DB_NAME: contacts_db
-      JWT_SECRET: devsecret
-      JWT_EXPIRES_IN: 1d
-      PORT: 3000
-      UPLOAD_DIR: /app/uploads
+    env_file: .env
     depends_on:
       db:
         condition: service_healthy
@@ -36,7 +23,7 @@ services:
       - "3000:3000"
     volumes:
       - ./backend:/app
-      - uploads:/app/uploads
+      - ./backend/uploads:/app/uploads
 
 volumes:
   db_data:
