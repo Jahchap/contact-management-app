@@ -14,4 +14,9 @@ export default defineConfig({
       '@': fileURLToPath(new URL('./src', import.meta.url)) // Alias for src folder
     }
   },
+  server: {
+    watch: {
+      usePolling: true, // For file change detection in docker
+    },
+  },
 })

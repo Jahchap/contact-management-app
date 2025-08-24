@@ -2,8 +2,8 @@ import { useState } from 'react'
 import { useNavigate, Link } from 'react-router-dom'
 import { useAuth } from '@/state/AuthContext'
 import LoadingSpinner from '@/components/LoadingSpinner'
+import PasswordInput from '@/components/PasswordInput'
 import { baseToast } from '@/utils'
-
 
 export default function Login() {
   const { login } = useAuth()
@@ -42,7 +42,7 @@ export default function Login() {
         <label>Email</label>
         <input value={email} onChange={e=>setEmail(e.target.value)} required type="email" />
         <label>Password</label>
-        <input value={password} onChange={e=>setPassword(e.target.value)} required type="password" minLength={6} />
+        <PasswordInput value={password} setValue={setPassword} />
         <button className="mt-2" disabled={loading}>{loading ? <LoadingSpinner /> : 'Login'}</button>
       </form>
       <p className="muted">Don&apos;t have an account? <Link to="/register">Register</Link></p>

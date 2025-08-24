@@ -94,7 +94,7 @@ export default function ContactForm({ onSubmit, onSuccess, initial, resetInitial
       </div>
       <div>
         <label>Photo</label>
-        <input type="file" accept="image/*" onChange={onFile} className="cursor" />
+        <input type="file" accept="image/*" onChange={onFile} className="cursor-pointer" />
         <div className="preview">
           <img src={preview ? (preview.startsWith('blob') ? preview : getImageUrl(preview, '120') ): getPlaceholderImage('120')} width="120" height="120" style={{borderRadius:8}}/>
         </div>

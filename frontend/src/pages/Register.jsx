@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useNavigate, Link } from 'react-router-dom'
 import { useAuth } from '@/state/AuthContext'
 import LoadingSpinner from '@/components/LoadingSpinner'
+import PasswordInput from '@/components/PasswordInput'
 import { baseToast } from '@/utils'
 
 export default function Register() {
@@ -44,7 +45,7 @@ export default function Register() {
         <label>Email</label>
         <input value={email} onChange={e=>setEmail(e.target.value)} required type="email" />
         <label>Password</label>
-        <input value={password} onChange={e=>setPassword(e.target.value)} required type="password" minLength={6} />
+        <PasswordInput value={password} setValue={setPassword} />
         <button className="mt-2" disabled={loading}>{loading ? <LoadingSpinner /> : 'Register'}</button>
       </form>
       <p className="muted">Have an account? <Link to="/login">Login</Link></p>
