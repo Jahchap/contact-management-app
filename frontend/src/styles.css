@@ -1,0 +1,141 @@
+@import "tailwindcss";
+
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  font-family: system-ui, Segoe UI, Arial, sans-serif;
+  background: #0b1020;
+  color: #e6e8f0;
+}
+.container {
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 20px;
+}
+.header {
+  display: flex;
+  align-items: center;
+  margin-bottom: 16px;
+}
+.brand {
+  font-weight: 700;
+  text-decoration: none;
+  color: #e6e8f0;
+}
+.card {
+  background: #111731;
+  border: 1px solid #1a244a;
+  border-radius: 12px;
+  padding: 16px;
+  margin-bottom: 16px;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+}
+.card.narrow {
+  max-width: 420px;
+  margin: 40px auto;
+}
+label {
+  display: block;
+  font-size: 12px;
+  opacity: 0.8;
+  margin: 10px 0 4px;
+}
+input,
+select,
+button {
+  width: 100%;
+  padding: 10px;
+  border-radius: 8px;
+  border: 1px solid #26325b;
+  background: #0c1327;
+  color: #e6e8f0;
+}
+button {
+  cursor: pointer;
+}
+button.danger {
+  background: #3a1020;
+  border-color: #7a1f3f;
+}
+.error {
+  background: #3a1020;
+  border: 1px solid #7a1f3f;
+  padding: 8px;
+  border-radius: 8px;
+  margin-bottom: 8px;
+}
+.error > li::first-letter {
+  text-transform: uppercase;
+}
+.grid2 {
+  display: grid;
+  grid-template-columns: 1fr 200px;
+  gap: 16px;
+}
+.preview {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 140px;
+  border: 1px dashed #28345f;
+  border-radius: 12px;
+  margin-top: 8px;
+}
+.table-wrap {
+  overflow: auto;
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+th,
+td {
+  border-bottom: 1px solid #1a244a;
+  padding: 8px;
+  text-align: left;
+}
+.toolbar {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+}
+.pagination {
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+  margin-top: 8px;
+}
+.header .spacer {
+  flex: 1;
+}
+.header .user {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.nav .btn-link {
+  color: #cbd3ff;
+  margin-left: 10px;
+}
+.muted {
+  opacity: 0.8;
+}
+.actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+}
+.Toastify__close-button {
+  left: 93%;
+}
+@media (max-width: 700px) {
+  .grid2 {
+    grid-template-columns: 1fr;
+  }
+  .toolbar {
+    flex-direction: column;
+  }
+}
