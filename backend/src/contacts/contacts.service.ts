@@ -61,7 +61,8 @@ export class ContactsService {
 
   async remove(id: string, userId: string, isAdmin: boolean) {
     const contact = await this.findOneForUser(id, userId, isAdmin);
+    // const deleted = await this.repo.softDelete(id); // Must contact must have delete column to use softDelete
     await this.repo.remove(contact);
-    return { success: true };
+    return { success: true, contact };
   }
 }

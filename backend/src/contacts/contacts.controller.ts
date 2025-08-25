@@ -26,6 +26,7 @@ import { imageValidationPipe } from '../common/utilities/file-validation-pipes';
 import { RequestErrorFileDelete } from '../common/filters/request-error-file-delete.filter';
 import type { Response } from 'express';
 import { Parser } from 'json2csv';
+import { MailService } from '../mail/mail.service'
 
 const storage = diskStorage({
   destination: (req, file, cb) => cb(null, path.join(process.cwd(), process.env.UPLOAD_DIR || 'uploads')),
@@ -38,7 +39,10 @@ const storage = diskStorage({
 @UseGuards(JwtAuthGuard, RolesGuard)
 @Controller('contacts')
 export class ContactsController {
-  constructor(private readonly contacts: ContactsService) {}
+  constructor(
+  private readonly contacts: ContactsService, 
+  private readonly mail: MailService
+) {}
 
   @Post()
   @UseInterceptors(FileInterceptor('photo', { storage }))
@@ -53,8 +57,17 @@ export class ContactsController {
     const created = await this.contacts.create({
       ...body,
       photo,
-      owner: { id: req.user.userId } as any,
+      owner: { id: req.user.userId, email: req.user.email } as any,
     });
+    
+    const emailAddress = created.owner?.email || req.user.email
+    if (emailAddress) {
+      try {
+        await this.mail.sendContactCreated(emailAddress, created.name);
+      } catch(err) {
+        console.log(err)
+      }
+    }
 
     return created;
   }
@@ -83,17 +96,39 @@ export class ContactsController {
     const isAdmin = this.getIsAdmin(req.user);
     const data: any = { ...body };
     if (file) data.photo = `/uploads/${file.filename}`;
-    return this.contacts.update(id, data, req.user.userId, isAdmin);
+    const updated = await this.contacts.update(id, data, req.user.userId, isAdmin);
+    
+    const emailAddress = updated?.owner?.email// || req.user.email
+    if (emailAddress) {
+      try{
+        await this.mail.sendContactCreated(emailAddress, updated.name, false);
+      } catch(err) {
+        console.log({err})
+      }
+    } 
+    
+    return updated
   }
 
   @Delete(':id')
   async remove(@Request() req, @Param('id') id: string) {
     const isAdmin = this.getIsAdmin(req.user);
-    return this.contacts.remove(id, req.user.userId, isAdmin);
+    const deleted = await this.contacts.remove(id, req.user.userId, isAdmin);
+    
+    const contact = deleted?.contact
+    const emailAddress = contact?.owner?.email// || req.user.email
+    if (emailAddress) {
+      try{
+        await this.mail.sendContactDeleted(emailAddress, contact.name);
+      } catch(err) {
+        console.log({err})
+      }
+    } 
+    return { success: true }
   }
   
   @Get('export/:format')
-  async export(@Req() req, @Param('format') format: string, @Res() res: Response) {
+  async export(@Req() req, @Param('format') format: string, @Res({ passthrough: true }) res: Response): Promise<void> {
     try {
       const isAdmin = this.getIsAdmin(req.user);
       const { items } = await this.contacts.findForUser(req.user.userId, req.query, isAdmin);
@@ -105,10 +140,11 @@ export class ContactsController {
         res.attachment('contacts.csv');
         
         // res.send(Buffer.from(csv));
+        
         res.send(csv);
       }
 
-      return res.status(400).json({ error: 'Invalid format' });
+      res.status(400).json({ error: 'Invalid format' });
     } catch (err) {
       res.status(500).send('Error exporting data');
     }

@@ -45,7 +45,6 @@ export default function ContactForm({ onSubmit, onSuccess, initial, resetInitial
       onSuccess()
       reset()
     } catch(err) {
-      console.log({err})
        const message = err.response?.data?.message || [`Failed to ${id? 'update': 'add'} contact.`]
        if(Array.isArray(message) && message?.length) setErrors(message)
     } finally {

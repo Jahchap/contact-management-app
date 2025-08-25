@@ -23,7 +23,9 @@ export default function Contacts() {
   const fetchData = async (toastMessage="") => {
     setLoading(true)
     try {
-      const { data } = await api.get('/contacts', { params: query })
+      // const { data } = await api.get('/contacts', { params: query })
+      const response = await api.get('/contacts', { params: query })
+      const data = response?.data?.data || response.data
       setItems(data.items); setTotal(data.total)
       if(toastMessage) {
         const isDelete = toastMessage === TOAST_CONSTANTS.deleted      
@@ -56,16 +58,19 @@ export default function Contacts() {
       const response = await api.get('/contacts/export/csv', {
         responseType: 'blob'
       })
-
-      const url = window.URL.createObjectURL(new Blob([response.data]));
-      const link = document.createElement('a');
-      link.href = url;
-      link.setAttribute('download', 'contacts.csv'); // Set the desired filename
-      document.body.appendChild(link);
-      link.click();
-      link.remove();
-      window.URL.revokeObjectURL(url);
       
+      const data = response?.data?.data || response.data
+
+      if(data) {
+        const url = window.URL.createObjectURL(new Blob([data]));
+        const link = document.createElement('a');
+        link.href = url;
+        link.setAttribute('download', 'contacts.csv'); // Set the desired filename
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        window.URL.revokeObjectURL(url);
+    }
     } catch (err) {
       const message = err?.response?.data?.message || err?.message || 'Failed to download contacts.'
       baseToast({
@@ -78,7 +83,7 @@ export default function Contacts() {
 
   useEffect(() => {
     if(token)  setTimeout(fetchData, 50)
-    else logout()
+    // else logout()
   }, [query.offset, query.order, query.sortBy, query.limit, user, token])
 
 
@@ -112,10 +117,10 @@ export default function Contacts() {
           </select>
           <button onClick={ ()=>fetchData() } disabled={loading}>{loading ? <LoadingSpinner /> : 'Reload'}</button>
         </div>
-        <hr class="border-t-1 border-purple-300 my-8" />
+        <hr className="border-t-1 border-purple-300 my-8" />
         { items?.length > 0 && 
           <div className="w-[fit-content] flex flex-row justify-end">
-            <button onClick={downloadHandler}>
+            <button onClick={()=>downloadHandler()}>
               <span>Download Contacts</span>
               <svg className="w-6 h-6 ml-2 inline-block" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
                 <path d="M9 11V17L11 15" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>

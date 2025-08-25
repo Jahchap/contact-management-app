@@ -22,17 +22,31 @@ export function AuthProvider({ children }) {
   }, [token])
 
   const login = async (email, password) => {
-    const { data } = await api.post('/auth/login', { email, password })
-    setToken(data.token); setUser(data.user)
-    localStorage.setItem('token', data.token)
-    localStorage.setItem('user', JSON.stringify(data.user))
+    try {
+      const response = await api.post('/auth/login', { email, password })
+      const data = response?.data?.data || response?.data
+      
+      setToken(data.token); setUser(data.user)
+      localStorage.setItem('token', data.token)
+      localStorage.setItem('user', JSON.stringify(data.user))
+    } catch (err) {
+      
+      return Promise.reject(err)
+    }
   }
 
   const register = async (name, email, password) => {
-    const { data } = await api.post('/auth/register', { name, email, password })
-    setToken(data.token); setUser(data.user)
-    localStorage.setItem('token', data.token)
-    localStorage.setItem('user', JSON.stringify(data.user))
+    try {
+      const response = await api.post('/auth/register', { name, email, password })
+      const data = response?.data?.data || response?.data
+      
+      setToken(data.token); setUser(data.user)
+      localStorage.setItem('token', data.token)
+      localStorage.setItem('user', JSON.stringify(data.user))
+    } catch (err) {
+      return Promise.reject(err)
+    }
+  
   }
   
   const logout = () => {

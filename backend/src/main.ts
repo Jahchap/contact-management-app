@@ -16,7 +16,8 @@ async function bootstrap() {
       //forbidNonWhitelisted: true,
     }),
   );
-  app.useGlobalInterceptors(new ClassSerializerInterceptor(app.get(Reflector)));
+  app.useGlobalInterceptors(new ResponseInterceptor());
+  // app.useGlobalInterceptors(new ClassSerializerInterceptor(app.get(Reflector)));
   
   // Upload directory
   const UPLOAD_DIR = process.env.UPLOAD_DIR || 'uploads'
