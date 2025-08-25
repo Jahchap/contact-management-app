@@ -7,6 +7,7 @@ import {
   Post,
   Put,
   Req,
+  Res,
   Request,
   UploadedFile,
   UseGuards,
@@ -23,20 +24,11 @@ import { CreateContactDto } from './dto/create-contact.dto';
 import { UpdateContactDto } from './dto/update-contact.dto';
 import { imageValidationPipe } from '../common/utilities/file-validation-pipes';
 import { RequestErrorFileDelete } from '../common/filters/request-error-file-delete.filter';
-
-/*const storage = diskStorage({
-  destination: (req, file, cb) => cb(null, process.env.UPLOAD_DIR || 'uploads'),
-  filename: (req, file, cb) => {
-    const ext = path.extname(file.originalname);
-    cb(null, `${Date.now()}-${Math.round(Math.random() * 1e9)}${ext}`);
-  },
-});*/
+import type { Response } from 'express';
+import { Parser } from 'json2csv';
 
 const storage = diskStorage({
-  destination: (req, file, cb) => {
-    const myCb = cb(null, path.join(process.cwd(), process.env.UPLOAD_DIR || 'uploads'))
-    return myCb
-  },
+  destination: (req, file, cb) => cb(null, path.join(process.cwd(), process.env.UPLOAD_DIR || 'uploads')),
   filename: (req, file, cb) => {
     const ext = path.extname(file.originalname);
     const upload = cb(null, `${Date.now()}-${Math.round(Math.random() * 1e9)}${ext}`);
@@ -98,6 +90,28 @@ export class ContactsController {
   async remove(@Request() req, @Param('id') id: string) {
     const isAdmin = this.getIsAdmin(req.user);
     return this.contacts.remove(id, req.user.userId, isAdmin);
+  }
+  
+  @Get('export/:format')
+  async export(@Req() req, @Param('format') format: string, @Res() res: Response) {
+    try {
+      const isAdmin = this.getIsAdmin(req.user);
+      const { items } = await this.contacts.findForUser(req.user.userId, req.query, isAdmin);
+
+      if (format === 'csv') {        
+        const parser = new Parser({ fields: ['id', 'name', 'email', 'phone', 'createdAt'] });
+        const csv = parser.parse(items);     
+        res.header('Content-Type', 'text/csv');
+        res.attachment('contacts.csv');
+        
+        // res.send(Buffer.from(csv));
+        res.send(csv);
+      }
+
+      return res.status(400).json({ error: 'Invalid format' });
+    } catch (err) {
+      res.status(500).send('Error exporting data');
+    }
   }
 
   private getIsAdmin(user: any) {

@@ -45,16 +45,42 @@ export default function Contacts() {
       setLoading(false)
     }
   }
+  
+  const onDelete = async (c) => {
+    await api.delete(`/contacts/${c.id}`)
+    fetchData(TOAST_CONSTANTS.deleted)
+  }
+  
+  const downloadHandler = async () => {
+    try{
+      const response = await api.get('/contacts/export/csv', {
+        responseType: 'blob'
+      })
+
+      const url = window.URL.createObjectURL(new Blob([response.data]));
+      const link = document.createElement('a');
+      link.href = url;
+      link.setAttribute('download', 'contacts.csv'); // Set the desired filename
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      window.URL.revokeObjectURL(url);
+      
+    } catch (err) {
+      const message = err?.response?.data?.message || err?.message || 'Failed to download contacts.'
+      baseToast({
+        message, 
+        icon: '❌',
+        type: 'error'
+      })
+    }
+  }
 
   useEffect(() => {
     if(token)  setTimeout(fetchData, 50)
     else logout()
   }, [query.offset, query.order, query.sortBy, query.limit, user, token])
 
-  const onDelete = async (c) => {
-    await api.delete(`/contacts/${c.id}`)
-    fetchData(TOAST_CONSTANTS.deleted)
-  }
 
   return (
     <>
@@ -86,7 +112,20 @@ export default function Contacts() {
           </select>
           <button onClick={ ()=>fetchData() } disabled={loading}>{loading ? <LoadingSpinner /> : 'Reload'}</button>
         </div>
-
+        <hr class="border-t-1 border-purple-300 my-8" />
+        { items?.length > 0 && 
+          <div className="w-[fit-content] flex flex-row justify-end">
+            <button onClick={downloadHandler}>
+              <span>Download Contacts</span>
+              <svg className="w-6 h-6 ml-2 inline-block" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M9 11V17L11 15" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M9 17L7 15" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M22 10V15C22 20 20 22 15 22H9C4 22 2 20 2 15V9C2 4 4 2 9 2H14" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M22 10H18C15 10 14 9 14 6V2L22 10Z" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </button>
+          </div>
+        }
         <ContactTable items={items} onDelete={onDelete} onUpdated={() => fetchData(TOAST_CONSTANTS.updated)} />
         <div className="pagination">
           <button disabled={query.offset===0} onClick={()=>setQuery(q=>({...q, offset: Math.max(0, q.offset-q.limit)}))}>Prev</button>
