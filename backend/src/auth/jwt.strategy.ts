@@ -7,7 +7,7 @@ import { JwtConstants } from '../constants/jwt.constant.injectable';
 @Injectable()
 export class JwtStrategy extends PassportStrategy(Strategy) {
   constructor(
-    private userService: UsersService,
+    private usersService: UsersService,
     private jwtConstants: JwtConstants,
   ) {
     super({
@@ -21,6 +21,9 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
   }
 
   async validate(payload: any) {
+    // const user = await this.usersService.findById(payload.sub)
+    const user = await this.usersService.validateUserById(payload.sub)
+    if(!user) return null
     return { userId: payload.sub, email: payload.email, role: payload.role };
   }
 }

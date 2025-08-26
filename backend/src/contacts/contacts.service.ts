@@ -5,7 +5,9 @@ import { Contact } from './contact.entity';
 
 @Injectable()
 export class ContactsService {
-  constructor(@InjectRepository(Contact) private repo: Repository<Contact>) {}
+  constructor(
+    @InjectRepository(Contact) private repo: Repository<Contact>
+  ) {}
 
   async create(data: Partial<Contact>) {
     const c = this.repo.create(data);
@@ -28,10 +30,21 @@ export class ContactsService {
       .orderBy(`c.${sortBy}`, order);
 
     if (!isAdmin) qb.andWhere('owner.id = :uid', { uid: userId });
-    if (search)
-      qb.andWhere('(c.name ILIKE :q OR c.email ILIKE :q)', {
-        q: `%${search}%`,
-      });
+    if (search) {
+      qb.andWhere(
+        '(c.name ILIKE :q OR c.email ILIKE :q)',
+        { q: `%${search}%` }
+        
+        // `to_tsvector('english', c.name || ' ' || coalesce(c.email, '')) @@ plainto_tsquery(:q)`,
+        // { q: search },
+        
+        // `c.search_vector @@ to_tsquery('english', :q)`,
+        // { q: `${search}:*` }, 
+        
+        // 'c.search_vector @@ plainto_tsquery(:q)',
+        // { q: search }
+      );
+    }
 
     const [items, total] = await qb.getManyAndCount();
     return { items, total, take, skip };

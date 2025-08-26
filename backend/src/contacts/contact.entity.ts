@@ -36,4 +36,9 @@ export class Contact {
     onDelete: 'CASCADE',
   })
   owner: User;
+  
+  // @Index({ synchronize: false })
+  //@Column({ type: 'tsvector', select: false, insert: false, update: false, synchronize: false, nullable: true, })
+  @Column({ type: 'tsvector', select: false, insert: false, update: false, nullable: true, })
+  search_vector: string
 }

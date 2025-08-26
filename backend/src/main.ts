@@ -16,8 +16,10 @@ async function bootstrap() {
       //forbidNonWhitelisted: true,
     }),
   );
-  app.useGlobalInterceptors(new ResponseInterceptor());
-  // app.useGlobalInterceptors(new ClassSerializerInterceptor(app.get(Reflector)));
+  app.useGlobalInterceptors(
+    new ClassSerializerInterceptor(app.get(Reflector)),
+    new ResponseInterceptor()
+  );
   
   // Upload directory
   const UPLOAD_DIR = process.env.UPLOAD_DIR || 'uploads'

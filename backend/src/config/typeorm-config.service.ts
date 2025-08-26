@@ -1,24 +1,23 @@
-import { Injectable } from '@nestjs/common';
-import { ConfigService } from '@nestjs/config';
-import { TypeOrmModuleOptions, TypeOrmOptionsFactory } from '@nestjs/typeorm';
-// import { User } from './users/user.entity';
+import { config as dotenvConfig } from 'dotenv';
+import { DataSource, DataSourceOptions } from "typeorm";
 
-@Injectable()
-export class TypeOrmConfigService implements TypeOrmOptionsFactory {
-  constructor(private configService: ConfigService) {}
+dotenvConfig({ path: '.env' });
 
-  createTypeOrmOptions(): TypeOrmModuleOptions {
-    return {
-      type: 'postgres',
-      host: this.configService.get('DB_HOST'),
-      port: this.configService.get('DB_PORT'),
-      username: this.configService.get('DB_USERNAME'),
-      password: this.configService.get('DB_PASSWORD'),
-      database: this.configService.get('DB_NAME'),
-      autoLoadEntities: true,
-      // entities: [User],
-      entities: [__dirname + '/**/*.entity{.ts,.js}'],
-      synchronize: this.configService.get('DB_SYNCHRONIZE') === 'true',
-    };
-  }
+export const dataSourceOptions = {
+    type: 'postgres',
+    host: `${process.env.DB_HOST}`,
+    port: +`${process.env.DB_PORT}`,
+    username: `${process.env.DB_USERNAME}`,
+    password: `${process.env.DB_PASSWORD}`,
+    database: `${process.env.DB_NAME}`,
+    synchronize: `${process.env.DB_SYNCHRONIZE}` === 'true',
+    // entities: [__dirname + '/**/*.entity{.ts,.js}'],
+    // migrations: [__dirname + '/db/migrations/*.js'],
+    entities: ['dist/**/*.entity{.ts,.js}'],
+    migrations: ['dist/db/migrations/*.js'],
+    autoLoadEntities: true,
 }
+
+const dataSource = new DataSource(dataSourceOptions as DataSourceOptions);
+export default dataSource;
+
