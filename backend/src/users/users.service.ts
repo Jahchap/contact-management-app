@@ -7,21 +7,30 @@ import { User } from './user.entity';
 export class UsersService {
   constructor(@InjectRepository(User) private repo: Repository<User>) {}
 
-  findByEmail(email: string) {
-    return this.repo.findOne({ where: { email } });
+  async findByEmail(email: string) {
+    return await this.repo.findOne({ where: { email } });
   }
 
-  findById(id: string) {
-    return this.repo.findOne({ where: { id } });
+  async findById(id: string) {
+    return await this.repo.findOne({ where: { id } });
   }
 
   async create(data: Partial<User>) {
-    const u = this.repo.create(data);
-    return this.repo.save(u);
+    const user = await this.repo.create(data);
+    return this.repo.save(user);
+  }
+  
+  async makeAdmin(userId: string) {
+    const user = await this.findById(userId);
+    if(user) {
+      user.role = 'admin';
+      return this.repo.save(user)
+    }
+    return null
   }
 
   async all() {
-    return this.repo.find();
+    return await this.repo.find();
   }
 
   async validateUserById(userId: string): Promise<boolean> {
