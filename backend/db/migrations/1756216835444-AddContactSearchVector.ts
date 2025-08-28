@@ -2,7 +2,7 @@ import { MigrationInterface, QueryRunner } from "typeorm";
 
 export class AddContactSearchVector1756216835444 implements MigrationInterface {
   name = 'AddContactSearchVector1756216835444';
-  
+    
   public async up(queryRunner: QueryRunner): Promise<void> {
     await queryRunner.query(
       `ALTER TABLE "contact" ADD "search_vector" tsvector GENERATED ALWAYS AS (

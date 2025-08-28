@@ -4,8 +4,10 @@ import {
   Column,
   ManyToOne,
   CreateDateColumn,
+  UpdateDateColumn,
   Index,
 } from 'typeorm';
+import { Exclude } from 'class-transformer';
 import { User } from '../users/user.entity';
 
 @Entity()
@@ -30,6 +32,9 @@ export class Contact {
 
   @CreateDateColumn()
   createdAt: Date;
+  
+  @UpdateDateColumn()
+  updatedAt: Date;
 
   @ManyToOne(() => User, (u) => u.contacts, {
     eager: true,
@@ -39,6 +44,7 @@ export class Contact {
   
   // @Index({ synchronize: false })
   //@Column({ type: 'tsvector', select: false, insert: false, update: false, synchronize: false, nullable: true, })
+  @Exclude()
   @Column({ type: 'tsvector', select: false, insert: false, update: false, nullable: true, })
   search_vector: string
 }
